@@ -5,45 +5,207 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YouTube para Segunda Tela</title>
   <style>
+    :root {
+      color-scheme: light;
+      font-family: Roboto, "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      width: 220px;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      width: 320px;
       margin: 0;
-      padding: 12px;
-      background-color: #f9f9f9;
-      text-align: center;
-      color: #333;
+      color: #161616;
+      background: #f7f7f8;
     }
 
-    h4 {
-      margin: 0 0 10px 0;
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    button {
-      width: 100%;
-      background-color: #ff0000;
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 118px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
       color: #fff;
-      border: none;
-      padding: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      border-radius: 4px;
-      transition: background-color 0.2s ease;
+      background: linear-gradient(135deg, #e00000 0%, #a90000 100%);
     }
 
-    button:hover {
-      background-color: #cc0000;
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      right: -58px;
+      top: -72px;
+      border: 24px solid rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    .brand-icon {
+      position: relative;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(71, 0, 0, 0.28);
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 190px;
+      font-size: 19px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    main {
+      padding: 18px;
+    }
+
+    .description {
+      margin: 0 0 15px;
+      color: #5d5d63;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .primary-button {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: #fff;
+      background: #e00000;
+      box-shadow: 0 5px 14px rgba(224, 0, 0, 0.22);
+      font: 700 14px/1 Roboto, "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .primary-button:hover {
+      background: #c40000;
+      box-shadow: 0 7px 17px rgba(196, 0, 0, 0.28);
+    }
+
+    .primary-button:active {
+      transform: scale(0.98);
+    }
+
+    .primary-button:focus-visible {
+      outline: 3px solid rgba(6, 95, 212, 0.35);
+      outline-offset: 2px;
+    }
+
+    .primary-button:disabled {
+      cursor: wait;
+      opacity: 0.72;
+      box-shadow: none;
+    }
+
+    .button-icon {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .primary-button.is-loading .button-icon {
+      animation: pulse 800ms ease-in-out infinite;
+    }
+
+    .status {
+      min-height: 18px;
+      margin: 10px 2px 0;
+      color: #66666c;
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .status.error {
+      color: #b3261e;
+    }
+
+    .tip {
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid #e4e4e7;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #6a6a70;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .tip-badge {
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #a50000;
+      background: #ffe6e6;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.35; }
     }
   </style>
 </head>
 <body>
-  <h4>Executar Agora</h4>
-  <button id="btn-enviar">Mover e aplicar tela cheia</button>
-  <p style="margin:10px 0 0 0;font-size:12px;color:#555;line-height:1.35;">
-    Um clique neste botao inicia a acao completa automaticamente.
-  </p>
+  <header class="hero">
+    <img class="brand-icon" src="icons/icon-128.png" alt="">
+    <div class="hero-copy">
+      <p class="eyebrow">Extensão para YouTube</p>
+      <h1>Vídeo na segunda tela</h1>
+    </div>
+  </header>
+
+  <main>
+    <p class="description">
+      Transfira o vídeo aberto para outro monitor e ative a tela cheia automaticamente.
+    </p>
+
+    <button id="btn-enviar" class="primary-button" type="button">
+      <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 4.75A1.75 1.75 0 0 1 4.75 3h14.5A1.75 1.75 0 0 1 21 4.75v10.5A1.75 1.75 0 0 1 19.25 17H13v2h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2H4.75A1.75 1.75 0 0 1 3 15.25V4.75Zm2 0V15h14V5H5Zm8.3 2.55 3 3a1 1 0 0 1 0 1.4l-3 3a1 1 0 1 1-1.4-1.4l1.3-1.3H8a1 1 0 1 1 0-2h5.2l-1.3-1.3a1 1 0 0 1 1.4-1.4Z"/>
+      </svg>
+      <span class="button-label">Enviar para segunda tela</span>
+    </button>
+
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <div class="tip">
+      <span class="tip-badge">Dica</span>
+      <span>Você também pode usar o botão fixo no cabeçalho do YouTube.</span>
+    </div>
+  </main>
+
   <script src="popup.js"></script>
 </body>
 </html>
