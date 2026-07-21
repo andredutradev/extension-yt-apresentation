@@ -19,6 +19,20 @@
   transition: background-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
 }
 
+#yt-second-screen-toolbar-button.yt-second-screen-button--docked {
+  position: relative;
+  z-index: 1;
+}
+
+#yt-second-screen-toolbar-button.yt-second-screen-button--floating {
+  position: fixed;
+  top: 10px;
+  right: 224px;
+  z-index: 2147483646;
+  margin: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
 html[dark] #yt-second-screen-toolbar-button.yt-second-screen-button,
 html[dark-theme] #yt-second-screen-toolbar-button.yt-second-screen-button {
   color: #0f0f0f;
@@ -112,5 +126,9 @@ html[dark-theme] #yt-second-screen-toolbar-button.yt-second-screen-button:hover 
 
   #yt-second-screen-toolbar-button .yt-second-screen-button__label {
     display: none;
+  }
+
+  #yt-second-screen-toolbar-button.yt-second-screen-button--floating {
+    right: 152px;
   }
 }

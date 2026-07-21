@@ -92,22 +92,38 @@
   };
 
   const findToolbarTarget = () =>
+    document.querySelector("ytd-masthead #buttons") ||
+    document.querySelector("ytd-masthead #end #buttons") ||
     document.querySelector("ytd-masthead #end") ||
     document.querySelector("#masthead-container #end") ||
     document.querySelector("ytd-masthead #container");
 
   const ensureButton = () => {
-    if (document.getElementById(BUTTON_ID)) {
-      return;
-    }
-
+    let button = document.getElementById(BUTTON_ID);
     const target = findToolbarTarget();
-    if (!target) {
+
+    if (!button) {
+      button = createButton();
+    }
+
+    if (target) {
+      button.classList.remove("yt-second-screen-button--floating");
+      button.classList.add("yt-second-screen-button--docked");
+
+      if (button.parentElement !== target) {
+        target.insertBefore(button, target.firstElementChild);
+      }
       return;
     }
 
-    const button = createButton();
-    target.insertBefore(button, target.firstElementChild);
+    // YouTube frequently changes its masthead markup. Keep the control visible
+    // even when none of the known toolbar containers is available.
+    button.classList.remove("yt-second-screen-button--docked");
+    button.classList.add("yt-second-screen-button--floating");
+
+    if (!button.isConnected) {
+      (document.body || document.documentElement).appendChild(button);
+    }
   };
 
   let scheduled = false;
