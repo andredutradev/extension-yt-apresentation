@@ -1,0 +1,116 @@
+#yt-second-screen-toolbar-button.yt-second-screen-button {
+  box-sizing: border-box;
+  min-width: 48px;
+  height: 36px;
+  margin: 0 8px 0 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  color: #fff;
+  background: #0f0f0f;
+  font: 500 14px/36px Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+html[dark] #yt-second-screen-toolbar-button.yt-second-screen-button,
+html[dark-theme] #yt-second-screen-toolbar-button.yt-second-screen-button {
+  color: #0f0f0f;
+  background: #f2f2f2;
+}
+
+#yt-second-screen-toolbar-button.yt-second-screen-button:hover {
+  background: #272727;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+html[dark] #yt-second-screen-toolbar-button.yt-second-screen-button:hover,
+html[dark-theme] #yt-second-screen-toolbar-button.yt-second-screen-button:hover {
+  background: #d9d9d9;
+}
+
+#yt-second-screen-toolbar-button.yt-second-screen-button:active {
+  transform: scale(0.96);
+}
+
+#yt-second-screen-toolbar-button.yt-second-screen-button:focus-visible {
+  outline: 2px solid #065fd4;
+  outline-offset: 2px;
+}
+
+#yt-second-screen-toolbar-button.yt-second-screen-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.yt-second-screen-button__icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+}
+
+.yt-second-screen-button__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.yt-second-screen-button--loading .yt-second-screen-button__icon {
+  animation: yt-second-screen-pulse 900ms ease-in-out infinite;
+}
+
+#yt-second-screen-toolbar-toast.yt-second-screen-toast {
+  box-sizing: border-box;
+  position: fixed;
+  right: 24px;
+  top: 72px;
+  z-index: 2147483647;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: #fff;
+  background: #212121;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+#yt-second-screen-toolbar-toast.yt-second-screen-toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#yt-second-screen-toolbar-toast.yt-second-screen-toast--warning {
+  background: #8a4b00;
+}
+
+#yt-second-screen-toolbar-toast.yt-second-screen-toast--error {
+  background: #b3261e;
+}
+
+@keyframes yt-second-screen-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 900px) {
+  #yt-second-screen-toolbar-button.yt-second-screen-button {
+    width: 40px;
+    min-width: 40px;
+    padding: 0 10px;
+  }
+
+  #yt-second-screen-toolbar-button .yt-second-screen-button__label {
+    display: none;
+  }
+}

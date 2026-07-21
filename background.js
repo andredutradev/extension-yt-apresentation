@@ -4,13 +4,25 @@ const POST_MOVE_INJECTION_DELAY_2_MS = 1400;
 const DEBUGGER_PROTOCOL_VERSION = "1.3";
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === "mover_e_fullscreen" && typeof request.tabId === "number") {
+  if (request.action === "mover_e_fullscreen") {
+    const tabId =
+      typeof request.tabId === "number"
+        ? request.tabId
+        : typeof sender?.tab?.id === "number"
+          ? sender.tab.id
+          : null;
+
+    if (typeof tabId !== "number") {
+      sendResponse({ ok: false, error: "missing_tab" });
+      return false;
+    }
+
     // Respond immediately to keep callers from hitting "message port closed"
     // while the service worker continues the move/fullscreen flow.
     sendResponse({ ok: true, accepted: true });
 
     try {
-      moveTabToSecondScreen(request.tabId, () => {});
+      moveTabToSecondScreen(tabId, () => {});
     } catch (error) {
       console.error("Falha ao iniciar mover_e_fullscreen:", error);
     }
