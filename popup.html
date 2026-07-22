@@ -126,6 +126,40 @@
       box-shadow: none;
     }
 
+    .secondary-button {
+      width: 100%;
+      min-height: 40px;
+      margin-top: 9px;
+      padding: 0 14px;
+      border: 1px solid #dedee2;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #4f4f55;
+      background: #fff;
+      font: 600 12px/1 Roboto, "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .secondary-button:hover {
+      color: #a90000;
+      border-color: #efb7b7;
+      background: #fff7f7;
+    }
+
+    .secondary-button:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+
+    .secondary-button .button-icon {
+      width: 17px;
+      height: 17px;
+    }
+
     .button-icon {
       width: 20px;
       height: 20px;
@@ -188,7 +222,7 @@
 
   <main>
     <p class="description">
-      Transfira o vídeo aberto para outro monitor e ative a tela cheia automaticamente.
+      Transfira o vídeo para outro monitor. A apresentação entra em tela cheia e fecha quando terminar.
     </p>
 
     <button id="btn-enviar" class="primary-button" type="button">
@@ -196,6 +230,13 @@
         <path d="M3 4.75A1.75 1.75 0 0 1 4.75 3h14.5A1.75 1.75 0 0 1 21 4.75v10.5A1.75 1.75 0 0 1 19.25 17H13v2h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2H4.75A1.75 1.75 0 0 1 3 15.25V4.75Zm2 0V15h14V5H5Zm8.3 2.55 3 3a1 1 0 0 1 0 1.4l-3 3a1 1 0 1 1-1.4-1.4l1.3-1.3H8a1 1 0 1 1 0-2h5.2l-1.3-1.3a1 1 0 0 1 1.4-1.4Z"/>
       </svg>
       <span class="button-label">Enviar para segunda tela</span>
+    </button>
+
+    <button id="btn-limpar" class="secondary-button" type="button">
+      <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 3a1 1 0 0 0-1 1v1H4a1 1 0 1 0 0 2h1l.8 12.1A2 2 0 0 0 7.8 21h8.4a2 2 0 0 0 2-1.9L19 7h1a1 1 0 1 0 0-2h-3V4a1 1 0 0 0-1-1H8Zm1 2h6v1H9V5Zm-1.2 2h8.4l-.8 12H8.6l-.8-12Z"/>
+      </svg>
+      <span class="cleanup-label">Fechar apresentações concluídas</span>
     </button>
 
     <p id="status" class="status" aria-live="polite"></p>

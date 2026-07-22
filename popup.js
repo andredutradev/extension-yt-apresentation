@@ -1,8 +1,10 @@
 const moveButton = document.getElementById("btn-enviar");
 const buttonLabel = moveButton?.querySelector(".button-label");
+const cleanupButton = document.getElementById("btn-limpar");
+const cleanupLabel = cleanupButton?.querySelector(".cleanup-label");
 const statusElement = document.getElementById("status");
 
-if (!moveButton || !buttonLabel || !statusElement) {
+if (!moveButton || !buttonLabel || !cleanupButton || !cleanupLabel || !statusElement) {
   console.error("Interface do popup incompleta.");
 } else {
   moveButton.addEventListener("click", async () => {
@@ -37,6 +39,26 @@ if (!moveButton || !buttonLabel || !statusElement) {
       setStatus("Não foi possível executar a ação. Tente novamente.", true);
     }
   });
+
+  cleanupButton.addEventListener("click", async () => {
+    try {
+      setCleanupLoading(true);
+      setStatus("Verificando apresentações concluídas...");
+      const response = await sendRuntimeMessage({ action: "close_finished_presentations" });
+      const closed = Number(response?.closed) || 0;
+
+      setStatus(
+        closed > 0
+          ? `${closed} apresentação${closed > 1 ? "ões" : ""} encerrada${closed > 1 ? "s" : ""}.`
+          : "Nenhuma apresentação concluída para fechar."
+      );
+    } catch (error) {
+      console.error("Falha ao limpar apresentações:", error);
+      setStatus("Não foi possível limpar as apresentações.", true);
+    } finally {
+      setCleanupLoading(false);
+    }
+  });
 }
 
 function setLoading(loading) {
@@ -50,6 +72,11 @@ function setStatus(message, isError = false) {
   statusElement.classList.toggle("error", isError);
 }
 
+function setCleanupLoading(loading) {
+  cleanupButton.disabled = loading;
+  cleanupLabel.textContent = loading ? "Verificando..." : "Fechar apresentações concluídas";
+}
+
 function parseUrl(urlString) {
   try {
     return new URL(urlString);
@@ -59,8 +86,12 @@ function parseUrl(urlString) {
 }
 
 function requestMoveAndFullscreen(tabId) {
+  return sendRuntimeMessage({ action: "mover_e_fullscreen", tabId });
+}
+
+function sendRuntimeMessage(message) {
   return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage({ action: "mover_e_fullscreen", tabId }, (response) => {
+    chrome.runtime.sendMessage(message, (response) => {
       if (chrome.runtime.lastError) {
         reject(new Error(chrome.runtime.lastError.message));
         return;

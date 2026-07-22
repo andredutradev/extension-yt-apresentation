@@ -2,6 +2,7 @@ const WINDOW_SETTLE_MS = 520;
 const POST_MOVE_INJECTION_DELAY_1_MS = 620;
 const POST_MOVE_INJECTION_DELAY_2_MS = 1400;
 const DEBUGGER_PROTOCOL_VERSION = "1.3";
+const PRESENTATIONS_STORAGE_KEY = "secondScreenPresentations";
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "mover_e_fullscreen") {
@@ -52,6 +53,31 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 
     return false;
+  }
+
+  if (request.action === "video_finished") {
+    const tabId = typeof sender?.tab?.id === "number" ? sender.tab.id : null;
+
+    if (typeof tabId !== "number") {
+      sendResponse({ ok: false, error: "missing_tab" });
+      return false;
+    }
+
+    markPresentationFinished(tabId, (presentation) => {
+      if (presentation) {
+        closePresentation(presentation, () => {});
+      }
+    });
+
+    sendResponse({ ok: true, accepted: true });
+    return false;
+  }
+
+  if (request.action === "close_finished_presentations") {
+    closeFinishedPresentations((closed) => {
+      sendResponse({ ok: true, closed });
+    });
+    return true;
   }
 
   sendResponse({ ok: false, error: "invalid_request" });
@@ -136,6 +162,7 @@ function createWindowOnBounds(tabId, bounds, done) {
         return;
       }
 
+      trackPresentation(tabId, newWindow.id);
       finalizeWindowAndAutomate(newWindow.id, tabId, done);
     }
   );
@@ -356,3 +383,143 @@ function getWindowCenter(bounds) {
     y: bounds.top + Math.floor(bounds.height / 2)
   };
 }
+
+function getPresentations(callback) {
+  chrome.storage.local.get(PRESENTATIONS_STORAGE_KEY, (result) => {
+    if (chrome.runtime.lastError) {
+      console.warn("Nao foi possivel ler as apresentacoes:", chrome.runtime.lastError.message);
+      callback({});
+      return;
+    }
+
+    const presentations = result?.[PRESENTATIONS_STORAGE_KEY];
+    callback(presentations && typeof presentations === "object" ? presentations : {});
+  });
+}
+
+function savePresentations(presentations, callback = () => {}) {
+  chrome.storage.local.set({ [PRESENTATIONS_STORAGE_KEY]: presentations }, () => {
+    if (chrome.runtime.lastError) {
+      console.warn("Nao foi possivel salvar as apresentacoes:", chrome.runtime.lastError.message);
+    }
+    callback();
+  });
+}
+
+function trackPresentation(tabId, windowId) {
+  getPresentations((presentations) => {
+    presentations[String(tabId)] = {
+      tabId,
+      windowId,
+      finished: false,
+      createdAt: Date.now()
+    };
+    savePresentations(presentations);
+  });
+}
+
+function markPresentationFinished(tabId, callback) {
+  getPresentations((presentations) => {
+    const key = String(tabId);
+    const presentation = presentations[key];
+
+    if (!presentation) {
+      callback(null);
+      return;
+    }
+
+    presentation.finished = true;
+    presentation.finishedAt = Date.now();
+    savePresentations(presentations, () => callback(presentation));
+  });
+}
+
+function removePresentationsWhere(predicate) {
+  getPresentations((presentations) => {
+    let changed = false;
+
+    Object.entries(presentations).forEach(([key, presentation]) => {
+      if (predicate(presentation)) {
+        delete presentations[key];
+        changed = true;
+      }
+    });
+
+    if (changed) {
+      savePresentations(presentations);
+    }
+  });
+}
+
+function closePresentation(presentation, callback) {
+  chrome.windows.get(presentation.windowId, { populate: true }, (windowInfo) => {
+    if (chrome.runtime.lastError || !windowInfo) {
+      removePresentationsWhere((item) => item.tabId === presentation.tabId);
+      callback(false);
+      return;
+    }
+
+    const tabs = Array.isArray(windowInfo.tabs) ? windowInfo.tabs : [];
+    const onlyPresentationTab =
+      tabs.length === 1 && tabs[0]?.id === presentation.tabId;
+    const finish = () => {
+      const failed = Boolean(chrome.runtime.lastError);
+      if (failed) {
+        console.warn("Nao foi possivel fechar a apresentacao:", chrome.runtime.lastError.message);
+      } else {
+        removePresentationsWhere((item) => item.tabId === presentation.tabId);
+      }
+      callback(!failed);
+    };
+
+    if (onlyPresentationTab) {
+      chrome.windows.remove(presentation.windowId, finish);
+      return;
+    }
+
+    const presentationTabStillExists = tabs.some((tab) => tab?.id === presentation.tabId);
+    if (!presentationTabStillExists) {
+      removePresentationsWhere((item) => item.tabId === presentation.tabId);
+      callback(false);
+      return;
+    }
+
+    chrome.tabs.remove(presentation.tabId, finish);
+  });
+}
+
+function closeFinishedPresentations(callback) {
+  getPresentations((presentations) => {
+    const finished = Object.values(presentations).filter((presentation) => presentation.finished);
+
+    if (!finished.length) {
+      callback(0);
+      return;
+    }
+
+    let closed = 0;
+    const closeNext = (index) => {
+      if (index >= finished.length) {
+        callback(closed);
+        return;
+      }
+
+      closePresentation(finished[index], (didClose) => {
+        if (didClose) {
+          closed += 1;
+        }
+        closeNext(index + 1);
+      });
+    };
+
+    closeNext(0);
+  });
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  removePresentationsWhere((presentation) => presentation.tabId === tabId);
+});
+
+chrome.windows.onRemoved.addListener((windowId) => {
+  removePresentationsWhere((presentation) => presentation.windowId === windowId);
+});

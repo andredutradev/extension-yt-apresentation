@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube para Segunda Tela",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Move a aba do YouTube para o segundo monitor e coloca o video em tela cheia.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -15,7 +15,8 @@
     "tabs",
     "scripting",
     "activeTab",
-    "debugger"
+    "debugger",
+    "storage"
   ],
   "host_permissions": [
     "*://*.youtube.com/*",

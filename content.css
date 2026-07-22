@@ -19,18 +19,61 @@
   transition: background-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
 }
 
-#yt-second-screen-toolbar-button.yt-second-screen-button--docked {
+.yt-second-screen-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.yt-second-screen-actions--docked {
   position: relative;
   z-index: 1;
 }
 
-#yt-second-screen-toolbar-button.yt-second-screen-button--floating {
+.yt-second-screen-actions--floating {
   position: fixed;
   top: 10px;
   right: 224px;
   z-index: 2147483646;
-  margin: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+#yt-second-screen-close-button.yt-second-screen-close-button {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  margin: 0 8px 0 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  color: #606060;
+  background: #f2f2f2;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, transform 120ms ease;
+}
+
+#yt-second-screen-close-button svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#yt-second-screen-close-button:hover {
+  color: #b3261e;
+  background: #ffe7e5;
+}
+
+#yt-second-screen-close-button:active {
+  transform: scale(0.94);
+}
+
+#yt-second-screen-close-button:focus-visible {
+  outline: 2px solid #065fd4;
+  outline-offset: 2px;
+}
+
+#yt-second-screen-close-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 html[dark] #yt-second-screen-toolbar-button.yt-second-screen-button,
@@ -128,7 +171,7 @@ html[dark-theme] #yt-second-screen-toolbar-button.yt-second-screen-button:hover 
     display: none;
   }
 
-  #yt-second-screen-toolbar-button.yt-second-screen-button--floating {
+  .yt-second-screen-actions--floating {
     right: 152px;
   }
 }
